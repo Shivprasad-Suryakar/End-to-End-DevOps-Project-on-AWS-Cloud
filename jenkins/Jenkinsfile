@@ -1,0 +1,37 @@
+pipeline {
+
+agent any
+
+stages {
+
+stage('Checkout') {
+steps {
+git 'https://github.com/yourusername/repository.git'
+}
+}
+
+stage('Build') {
+steps {
+sh 'mvn clean package'
+}
+}
+
+stage('Docker Build') {
+steps {
+sh 'docker build -t backend:v1 ./backend'
+}
+}
+
+stage('Push Image') {
+steps {
+sh 'docker push backend:v1'
+}
+}
+
+stage('Deploy') {
+steps {
+sh 'kubectl apply -f kubernetes/'
+}
+}
+}
+}

@@ -169,7 +169,7 @@ devops-ecommerce-project/
 ├── kubernetes/
 │   ├── frontend-deployment.yaml
 │   ├── backend-deployment.yaml
-│   ├── services.yaml
+│   ├── service.yaml
 │   ├── ingress.yaml
 │   ├── hpa.yaml
 │   └── configmap.yaml
@@ -312,20 +312,14 @@ systemctl status jenkins
 
 ## Frontend Dockerfile
 
-```dockerfile
-FROM nginx:latest
-
-COPY . /usr/share/nginx/html
-
-EXPOSE 80
-```
+The frontend Dockerfile is at [`frontend/Dockerfile`](frontend/Dockerfile).
 
 ---
 
 ## Build Frontend Image
 
 ```bash
-docker build -t frontend:v1 .
+docker build -t frontend:v1 ./frontend
 ```
 
 ---
@@ -342,20 +336,14 @@ docker push yourdockerhub/frontend:v1
 
 ## Backend Dockerfile
 
-```dockerfile
-FROM openjdk:17
-
-COPY target/app.jar app.jar
-
-ENTRYPOINT ["java","-jar","app.jar"]
-```
+The backend Dockerfile is at [`backend/Dockerfile`](backend/Dockerfile).
 
 ---
 
 ## Build Backend Image
 
 ```bash
-docker build -t backend:v1 .
+docker build -t backend:v1 ./backend
 ```
 
 ---
@@ -372,45 +360,7 @@ docker push yourdockerhub/backend:v1
 
 ## Jenkinsfile
 
-```groovy
-pipeline {
-
-agent any
-
-stages {
-
-stage('Checkout') {
-steps {
-git 'https://github.com/yourusername/repository.git'
-}
-}
-
-stage('Build') {
-steps {
-sh 'mvn clean package'
-}
-}
-
-stage('Docker Build') {
-steps {
-sh 'docker build -t backend:v1 .'
-}
-}
-
-stage('Push Image') {
-steps {
-sh 'docker push backend:v1'
-}
-}
-
-stage('Deploy') {
-steps {
-sh 'kubectl apply -f kubernetes/'
-}
-}
-}
-}
-```
+The pipeline definition is at [`jenkins/Jenkinsfile`](jenkins/Jenkinsfile).
 
 ---
 
@@ -440,41 +390,14 @@ kubectl get nodes
 
 ## Frontend Deployment
 
-```yaml
-apiVersion: apps/v1
-kind: Deployment
-
-metadata:
-  name: frontend
-
-spec:
-  replicas: 3
-
-  selector:
-    matchLabels:
-      app: frontend
-
-  template:
-    metadata:
-      labels:
-        app: frontend
-
-    spec:
-      containers:
-
-      - name: frontend
-        image: yourdockerhub/frontend:v1
-
-        ports:
-        - containerPort: 80
-```
+The deployment manifest is at [`kubernetes/frontend-deployment.yaml`](kubernetes/frontend-deployment.yaml).
 
 ---
 
 ## Apply Deployment
 
 ```bash
-kubectl apply -f frontend-deployment.yaml
+kubectl apply -f kubernetes/frontend-deployment.yaml
 ```
 
 ---
@@ -491,31 +414,14 @@ kubectl get pods
 
 ## Create Service
 
-```yaml
-apiVersion: v1
-kind: Service
-
-metadata:
-  name: frontend-service
-
-spec:
-  type: LoadBalancer
-
-  selector:
-    app: frontend
-
-  ports:
-
-  - port: 80
-    targetPort: 80
-```
+The service manifest is at [`kubernetes/service.yaml`](kubernetes/service.yaml).
 
 ---
 
 ## Apply Service
 
 ```bash
-kubectl apply -f service.yaml
+kubectl apply -f kubernetes/service.yaml
 ```
 
 ---
