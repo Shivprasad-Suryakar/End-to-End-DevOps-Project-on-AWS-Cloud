@@ -718,7 +718,6 @@ AWS • Terraform • Jenkins • Git • GitHub • Docker • Kubernetes • A
 ---
 
 ## 👨‍💻 Author
-Shivprasad Suryakar 
 **Shivprasad Vishwanath Suryakar**
 
 DevOps Engineer | AWS | Docker | Kubernetes | Jenkins | Terraform | Linux
